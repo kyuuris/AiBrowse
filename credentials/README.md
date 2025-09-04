@@ -23,17 +23,18 @@
 7. Database name (basically the name that contains all your tables): team3_db
     
 8. Instructions on how to use the above information.
-<br>SSH into the server
+<br><strong>SSH into the server
 <br>ssh -i <private-key>.pem ubuntu@54.162.114.40
-<br>Connect to the database locally
+<br><strong>Connect to the database locally
 <br>mysql -u team3-user -p team3-db
-<br>Connect to the database remotely
+<br><strong>Connect to the database remotely
 <br>mysql -h 54.162.114.40 -P 3306 -u team3-user -p team3-db
    
 # Most important things to Remember
 ## These values need to kept update to date throughout the semester. <br>
 ## <strong>Failure to do so will result it points be deducted from milestone submissions.</strong><br>
 ## You may store the most of the above in this README.md file. DO NOT Store the SSH key or any keys in this README.md file.
+
 
 
 
