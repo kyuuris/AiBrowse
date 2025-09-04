@@ -13,8 +13,8 @@
 <br> If a ssh key is used please upload the key to the credentials folder.
 4. Database URL or IP and port used.
 <br><strong> NOTE THIS DOES NOT MEAN YOUR DATABASE NEEDS A PUBLIC FACING PORT.</strong> But knowing the IP and port number will help with SSH tunneling into the database. The default port is more than sufficient for this class.
-   54.162.114.40
-   3306
+<br>54.162.114.40
+<br>3306
    
 5. Database username: team3-user
    
@@ -23,16 +23,17 @@
 7. Database name (basically the name that contains all your tables): team3_db
     
 8. Instructions on how to use the above information.
-   SSH into the server
-   ssh -i <private-key>.pem ubuntu@54.162.114.40
-   Connect to the database locally
-   mysql -u team3-user -p team3-db
-   Connect to the database remotely
-   mysql -h 54.162.114.40 -P 3306 -u team3-user -p team3-db
+<br>SSH into the server
+<br>ssh -i <private-key>.pem ubuntu@54.162.114.40
+<br>Connect to the database locally
+<br>mysql -u team3-user -p team3-db
+<br>Connect to the database remotely
+<br>mysql -h 54.162.114.40 -P 3306 -u team3-user -p team3-db
    
 # Most important things to Remember
 ## These values need to kept update to date throughout the semester. <br>
 ## <strong>Failure to do so will result it points be deducted from milestone submissions.</strong><br>
 ## You may store the most of the above in this README.md file. DO NOT Store the SSH key or any keys in this README.md file.
+
 
 
