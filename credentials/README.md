@@ -7,22 +7,27 @@
 
 # Below is a list of items required. Missing items will causes points to be deducted from multiple milestone submissions.
 
-1. Server URL or IP: 54.162.114.40
-2. SSH username: ubuntu
-3. SSH password or key.
-<br> If a ssh key is used please upload the key to the credentials folder.
-4. Database URL or IP and port used.
+1. Server URL or IP:
+<br>54.162.114.40
+3. SSH username:
+<br>ubuntu
+6. SSH password or key.
+<br>If a ssh key is used please upload the key to the credentials folder.
+7. Database URL or IP and port used.
 <br><strong> NOTE THIS DOES NOT MEAN YOUR DATABASE NEEDS A PUBLIC FACING PORT.</strong> But knowing the IP and port number will help with SSH tunneling into the database. The default port is more than sufficient for this class.
 <br>54.162.114.40
 <br>3306
    
-5. Database username: team3-user
+8. Database username:
+<br>team3-user
    
-6. Database password: team3-password
+9. Database password:
+<br>team3-password
 
-7. Database name (basically the name that contains all your tables): team3_db
+10. Database name (basically the name that contains all your tables):
+<br>team3_db
     
-8. Instructions on how to use the above information.
+11. Instructions on how to use the above information.
 <br><strong>SSH into the server</strong>
 <br>ssh -i <private-key>.pem ubuntu@54.162.114.40
 <br><strong>Connect to the database locally</strong>
@@ -34,6 +39,7 @@
 ## These values need to kept update to date throughout the semester. <br>
 ## <strong>Failure to do so will result it points be deducted from milestone submissions.</strong><br>
 ## You may store the most of the above in this README.md file. DO NOT Store the SSH key or any keys in this README.md file.
+
 
 
 
