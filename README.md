@@ -21,5 +21,6 @@
 | Fady Youssef | fyoussef@sfsu.edu	 | FadyYouss |
 | Manci Raj | mraj2@sfsu.edu | manciraj |
 | Brandon Peralta | bperalta1@sfsu.edu | bperalta88 |
+| Dylan Mai | dmai@sfsu.edu | DylanRMai|
 
 ## NO code needs to be stored in the root of your repository. You may rename the application folder if you like to your team's application name. But all source code related to your team's application should be stored inside the application folder.
