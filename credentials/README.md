@@ -29,7 +29,7 @@
     
 11. Instructions on how to use the above information.
 <br><strong>SSH into the server</strong>
-<br>ssh -i <private-key>.pem ubuntu@54.162.114.40
+<br>ssh -i  path_to_pem_key ubuntu@54.162.114.40
 <br><strong>Connect to the database locally</strong>
 <br>mysql -u team3-user -p team3-db
 <br><strong>Connect to the database remotely</strong>
@@ -39,6 +39,7 @@
 ## These values need to kept update to date throughout the semester. <br>
 ## <strong>Failure to do so will result it points be deducted from milestone submissions.</strong><br>
 ## You may store the most of the above in this README.md file. DO NOT Store the SSH key or any keys in this README.md file.
+
 
 
 
