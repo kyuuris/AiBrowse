@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head>
+  <title>CSC 648/848 – Vertical Prototype</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><strong>SFSU Software Engineering Project CSC 648-848, Fall 2025</strong></header>
+
+  <form id="search_form">
+    <input id="q" placeholder="Search" />
+    <select id="category">
+      <option value="">Any Category</option>
+      <option value="academic_assistance">academic_assistance</option>
+      <option value="productivity">productivity</option>
+      <option value="career_development">career_development</option>
+      <option value="mental_health">mental_health</option>
+      <option value="creative_tools">creative_tools</option>
+    </select>
+    <button type="submit">Search</button>
+  </form>
+
+  <div class="count" id="count"></div>
+  <div id="results"></div>
+  <script src="script.js"></script>
+</body>
+</html>
