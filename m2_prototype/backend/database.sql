@@ -23,7 +23,10 @@ CREATE TABLE tools (
   features VARCHAR(255),
   website_url VARCHAR(255),
   image_url VARCHAR(255),
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  thumbnail_url VARCHAR(255),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_tools_name (name),
+  INDEX idx_tools_category (category)
 );
 
 -- sample rows
