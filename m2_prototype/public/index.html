@@ -3,10 +3,18 @@
 <head>
   <title>CSC 648/848 – Vertical Prototype</title>
   <link rel="stylesheet" href="style.css">
+  <!-- Add this in the head section -->
+  <script>
+    fetch('header.html')
+      .then(response => response.text())
+      .then(data => {
+        document.getElementById('header-placeholder').innerHTML = data;
+      });
+  </script>
 </head>
 <body>
-  <header><strong>SFSU Software Engineering Project CSC 648-848, Fall 2025</strong></header>
-
+  <!-- Put this header-placeholder in body -->
+  <div id="header-placeholder"></div>
   <form id="search_form">
     <input id="q" placeholder="Search" />
     <select id="category">

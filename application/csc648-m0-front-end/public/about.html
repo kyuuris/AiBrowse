@@ -6,15 +6,22 @@
   <title>Team 03 – About</title>
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./script.js"></script>
+  <!-- Add this in the head section -->
+  <script>
+    fetch('../../../m2_prototype/public/header.html')  // Adjust this path if needed
+      .then(response => response.text())
+      .then(data => {
+        document.getElementById('header-placeholder').innerHTML = data;
+      });
+  </script>
 </head>
 <body>
+  <!-- Put this header-placeholder in body -->
+  <div id="header-placeholder"></div>
+  
   <div class="container">
     <header>
-      <div>
-        <div class="badge">CSC 648 • Fall 2025 • Section 02</div>
-        <h1>Team 3 – Team About US</h1>
-      </div>
-      <div class="badge">remote host</div>
+      <h1>Team 3 – Team About US</h1>
     </header>
 
     <section class="grid">
@@ -39,15 +46,10 @@
   <p>GitHub: <a href="https://github.com/FadyYouss" target="_blank" rel="noopener">FadyYouss</a></p>
   <a class="button" href="./members/fady-youssef.html">Open page</a>
 </article><article class="card">
-  <div class="avatar">add manci-raj.jpg</div>
+  <div class="avatar"><img src="./images/manci-raj.jpg" style="height: 180px; width: auto;"></div>
   <h3>Manci Raj</h3> Back-End Engineer
   <p>GitHub: <a href="https://github.com/manciraj" target="_blank" rel="noopener">manciraj</a></p>
   <a class="button" href="./members/manci-raj.html">Open page</a>
-</article><article class="card">
-  <div class="avatar"><img src="./images/brandon-peralta.jpg"style="height: 200px; width: auto;"></div>
-  <h3>Brandon Peralta</h3> DataBase Engineer
-  <p>GitHub: <a href="https://github.com/bperalta88" target="_blank" rel="noopener">bperalta88</a></p>
-  <a class="button" href="./members/brandon-peralta.html">Open page</a>
 </article><article class="card">
   <div class="avatar"><img src="./images/dylan-mai.jpg" style="height: 200px; width: auto;"></div>
   <h3>Dylan Mai</h3> Front-End Engineer
