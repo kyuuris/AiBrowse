@@ -35,7 +35,8 @@ app.get("/search", async (req, res) => {
 
   let sql = `
     SELECT id, name, short_description, category, use_case,
-           pricing, platform, features, website_url, image_url
+          pricing, platform, features, website_url,
+          image_url, thumbnail_url
     FROM tools
   `;
   const where = [];
@@ -55,6 +56,23 @@ app.get("/search", async (req, res) => {
   const [rows] = await db.query(sql, params);
   res.json(rows);
 });
+
+// item details route
+app.get("/item/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: "bad id" });
+
+  const [rows] = await db.query(
+    `SELECT id, name, short_description, category, use_case,
+            pricing, platform, features, website_url,
+            image_url, thumbnail_url, created_at
+     FROM tools
+     WHERE id = ? LIMIT 1`,
+    [id]
+  );
+  res.json(rows[0]);
+});
+
 
 // start server
 const PORT = process.env.PORT || 3000;

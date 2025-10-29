@@ -3,20 +3,20 @@
 <head>
   <title>CSC 648/848 – Vertical Prototype</title>
   <link rel="stylesheet" href="style.css">
-  <!-- Add this in the head section -->
-  <script>
-    fetch('header.html')
-      .then(response => response.text())
-      .then(data => {
-        document.getElementById('header-placeholder').innerHTML = data;
-      });
-  </script>
 </head>
 <body>
-  <!-- Put this header-placeholder in body -->
-  <div id="header-placeholder"></div>
+  <nav class="navbar">
+  <a href="/index.html">Home</a>
+  <a href="/team/index.html">Team</a>
+  </nav>
+  <header><strong>SFSU Software Engineering Project CSC 648-848, Fall 2025</strong></header>
+
   <form id="search_form">
-    <input id="q" placeholder="Search" />
+    <input 
+    id="q" placeholder="Search"
+    maxlength="40"
+    pattern="[A-Za-z0-9 ]*"
+    />
     <select id="category">
       <option value="">Any Category</option>
       <option value="academic_assistance">academic_assistance</option>

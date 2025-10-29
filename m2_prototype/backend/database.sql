@@ -41,6 +41,7 @@ VALUES
  'web',
  'chatbot, tutoring, writing',
  'https://chat.openai.com',
+ '/images/chatgpt.png',
  '/images/chatgpt.png'),
 
 ('GrammarlyGO',
@@ -51,6 +52,7 @@ VALUES
  'web',
  'grammar correction, writing',
  'https://www.grammarly.com',
+ '/images/grammarlygo.png',
  '/images/grammarlygo.png'),
 
 ('Notion AI',
@@ -61,7 +63,8 @@ VALUES
  'web',
  'summarization, content generation',
  'https://www.notion.so/product/ai',
- '/images/notion.png'),
+ '/images/notion.png',
+ '/images/notion.png')
 
 ('Hugging Face Spaces',
  'Try ML models and build simple demos',
@@ -71,6 +74,7 @@ VALUES
  'web',
  'model hosting, code generation',
  'https://huggingface.co/spaces',
+ '/images/hugging_face.png',
  '/images/hugging_face.png'),
 
 ('Woebot',
@@ -81,6 +85,7 @@ VALUES
  'mobile',
  'chatbot, mood tracking',
  'https://woebothealth.com',
+ '/images/woebot.png',
  '/images/woebot.png'),
 
 ('Sora 2.0',
@@ -91,4 +96,5 @@ VALUES
  'web',
  'image generation, art creation',
  'https://openai.com/index/sora-2',
+ '/images/sora.png',
  '/images/sora.png');
