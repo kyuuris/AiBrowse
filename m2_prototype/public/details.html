@@ -15,7 +15,7 @@
     const id = params.get("id");
     const el = document.getElementById("detail");
 
-    fetch("/item/" + encodeURIComponent(id))
+    fetch("item/" + encodeURIComponent(id))
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
       .then(item => {
         el.innerHTML = `
