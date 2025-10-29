@@ -64,7 +64,7 @@ VALUES
  'summarization, content generation',
  'https://www.notion.so/product/ai',
  '/images/notion.png',
- '/images/notion.png')
+ '/images/notion.png'),
 
 ('Hugging Face Spaces',
  'Try ML models and build simple demos',
