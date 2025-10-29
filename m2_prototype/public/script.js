@@ -41,7 +41,7 @@ async function runSearch(params = "") {
         <div class="card">
           <img src="${item.thumbnail_url || item.image_url}" alt="">
           <div>
-            <h3><a href="details.html?id=${item.id}">${item.name}</a></h3>
+            <h3><a href="/details.html?id=${item.id}">${item.name}</a></h3>
             <p>${item.short_description || ""}</p>
             <p class="details">
               category: ${item.category} | use_case: ${item.use_case || "-"} | ${item.pricing}/${item.platform}

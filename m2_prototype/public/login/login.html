@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+  <script>
+    fetch('../../../m2_prototype/public/header.html')  // Adjust this path if needed
+      .then(response => response.text())
+      .then(data => {
+        document.getElementById('header-placeholder').innerHTML = data;
+      });
+  </script>
+</head>
+<body>
+  <!-- Put this header-placeholder in body -->
+  <div id="header-placeholder"></div>
+    <div id="header"></div>
+
+    <div class="main-content">
+        
+        <form id="loginForm" method="POST">
+            <!-- <div class="imgcontainer">
+                <img src="/images/logo.png" alt="Logo" class="logo">
+             </div> --> <!--could use logo here instead of text of someone wants to make -->
+            <div class="name">
+              <h1>AIBrowse</h1>
+            </div>
+
+            <div class="container">
+                <div class="label-input-group">
+                    <label for="uname"><b>Username</b></label>
+                    <input class="input-username" type="text" placeholder="Enter Username" name="uname" id="username" required>
+                </div>
+                
+                <div class="label-input-group">
+                    <label for="psw"><b>Password</b></label>
+                    <input class="input-password" type="password" placeholder="Enter Password" name="psw" id="password" required>
+                </div>
+                <button type="submit">Login</button>
+            </div>
+
+            <div>
+                <a class="forgot" href="forgot.html">Forgot Password?</a>
+                <span class="reg">No account? <a href="/register">Create one!</a></span>
+            </div>
+        </form>
+
+    </div>
+
+    <div id="footer"></div>
+    
+    <style>
+        .main-content {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin-top: -100px;
+        }
+
+        form {
+            width: 400px;
+            margin: 0 auto;
+        }
+
+        .site-name {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .name h1 {
+            font-size: 2.5em;
+        }
+        
+        .input-username, .input-password {
+            width: 100%;
+            padding: 15px;
+            margin: 12px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+
+        .label-input-group {
+            margin-bottom: 30px;
+            display: block;
+        }
+
+        .input-username, .input-password {
+            width: 100%;
+            padding: 15px;
+            margin: 12px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1em;
+            display: block;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        button {
+            margin: 40px 0 30px 0;
+            background-color: #FFD700;
+            color: black;
+            padding: 14px 20px;
+            margin: 20px 0;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            border-radius: 25px;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            opacity: 0.8;
+        }
+        
+        .imgcontainer {
+          text-align: center;
+          margin: 24px 0 12px 0;
+        }
+        
+        img.avatar {
+          width: 40%;
+          border-radius: 50%;
+        }
+
+        .container {
+            padding: 16px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            background-color: transparent;
+        }
+
+       .forgot {
+            text-align: center;
+            margin-right: 20px;
+        }  
+
+       .reg {
+            text-align: center;
+        }
+    </style>
+
+
+    <script>
+      document.getElementById('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        fetch('/users/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            username: document.getElementById('username').value,
+            password: document.getElementById('password').value
+          })
+        }).then(response => response.json())
+          .then(data => {
+            if (data.message) {
+              alert(data.message);
+              window.location.href = data.redirectUrl;
+            } else {
+              alert('Login failed. Please try again.');
+            }
+        }).catch(error => {
+          console.error('Error: ', error);
+          alert('There was an issue with the login. Please try again.');
+        });
+      });
+    </script>
+</body>
+</html>
