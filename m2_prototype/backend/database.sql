@@ -31,7 +31,7 @@ CREATE TABLE tools (
 
 -- sample rows
 INSERT INTO tools
-(name, short_description, category, use_case, pricing, platform, features, website_url, image_url)
+(name, short_description, category, use_case, pricing, platform, features, website_url, image_url, thumbnail_url)
 VALUES
 ('ChatGPT',
  'Chatbot for research, conversations, brainstorming',
