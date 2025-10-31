@@ -3,6 +3,7 @@ import mysql from "mysql2/promise";
 import "dotenv/config";
 import path from "path";
 import { fileURLToPath } from "url";
+import bcrypt from "bcrypt";
 
 // setup paths
 const __filename = fileURLToPath(import.meta.url);
@@ -10,6 +11,9 @@ const __dirname = path.dirname(__filename);
 
 // app
 const app = express();
+
+// parse json body
+app.use(express.json());
 
 // serve files from ../public
 const PUBLIC_DIR = path.join(__dirname, "../public");
@@ -73,6 +77,31 @@ app.get("/item/:id", async (req, res) => {
   res.json(rows[0]);
 });
 
+// user authentication route
+app.post("/auth/login", async (req, res) => {
+  const { email, password } = req.body || {};
+
+  if (!email || !password) {
+    return res.status(400).json({ error: "Invalid input" });
+  }
+
+  const [rows] = await db.query(
+    "SELECT id, password_hash FROM users WHERE email = ? LIMIT 1",
+    [email]
+  );
+
+  const user = rows[0];
+  if (!user) {
+    return res.status(401).json({ error: "Invalid credentials" });
+  }
+
+  const match = await bcrypt.compare(password, user.password_hash);
+  if (!match) {
+    return res.status(401).json({ error: "Invalid credentials" });
+  }
+
+  res.json({ ok: true, userId: user.id });
+});
 
 // start server
 const PORT = process.env.PORT || 3000;
