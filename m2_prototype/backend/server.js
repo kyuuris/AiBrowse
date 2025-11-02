@@ -103,6 +103,21 @@ app.post("/auth/login", async (req, res) => {
   res.json({ ok: true, userId: user.id });
 });
 
+// forgot password route
+app.post("/users/forgot-password", async (req, res) => {
+  const { email } = req.body || {};
+
+  if (!email) {
+    return res.status(400).json({ message: "Email is required." });
+  }
+
+  
+  // Send email to user with link to reset
+
+
+  res.json({ message: "If an account with that email exists, a password reset link has been sent." });
+});
+
 // start server
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));

@@ -9,9 +9,14 @@ DROP TABLE IF EXISTS users;
 -- one table for the users
 CREATE TABLE users (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  email VARCHAR(120) NOT NULL UNIQUE,
+  username VARCHAR(50) NOT NULL UNIQUE,
   password_hash VARCHAR(100) NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  first_name VARCHAR(50) NOT NULL,
+  last_name VARCHAR(50) NOT NULL,
+  email VARCHAR(120) NOT NULL UNIQUE,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_users_username (username),
+  INDEX idx_users_email (email)
 );
 
 -- one table for the prototype
@@ -39,12 +44,18 @@ CREATE TABLE tools (
 );
 
 -- test users
-INSERT INTO users(email, password_hash)
-VALUES ('test@gmail.com',
-	 '$2b$10$w0mbaUHBb2upna4CROZQo.FJL8AEjdRGwHsyr/D0dJHD0YSEq5Jba'
+INSERT INTO users(username, password_hash, first_name, last_name, email)
+VALUES ('testuser',
+	'$2b$10$w0mbaUHBb2upna4CROZQo.FJL8AEjdRGwHsyr/D0dJHD0YSEq5Jba',
+	'Test',
+	'User',
+	'test@gmail.com'
 	),
-	('kenneth@gmail.com',
-    '$2b$10$T83N6cd7E47XkYZ/ZuqIAeRhg/ZHYQyiG7Y/CCLAgwF8wAxG3G4wy'
+	('kenneth',
+    '$2b$10$T83N6cd7E47XkYZ/ZuqIAeRhg/ZHYQyiG7Y/CCLAgwF8wAxG3G4wy',
+    'Kenneth',
+    'Luong',
+    'kenneth@gmail.com'
 	);
 
 -- test tool

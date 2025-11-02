@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a href="/index.html">Home</a>
+    <div>
+      <a href="/team/index.html">Team</a>
+      <a href="/login/login.html">Login</a>
+    </div>
+  </nav>
+
+  <div class="main-content">
+      
+      <form id="registerForm" method="POST">
+          <div class="name">
+            <h1>Register for AIBrowse</h1>
+          </div>
+
+          <div class="container">
+              <div class="label-input-group">
+                  <label for="uname"><b>Username</b></label>
+                  <input class="input-username" type="text" placeholder="Enter Username" name="uname" id="username" required>
+              </div>
+              
+              <div class="label-input-group">
+                  <label for="email"><b>Email</b></label>
+                  <input class="input-username" type="email" placeholder="Enter Email" name="email" id="email" required>
+              </div>
+
+              <div class="label-input-group">
+                  <label for="psw"><b>Password</b></label>
+                  <div class="password-container">
+                      <input class="input-password" type="password" placeholder="Enter Password" name="psw" id="password" required>
+                      <span class="toggle-password" data-target="password">🙉</span>
+                  </div>
+              </div>
+
+              <div class="label-input-group">
+                  <label for="psw-repeat"><b>Repeat Password</b></label>
+                  <div class="password-container">
+                      <input class="input-password" type="password" placeholder="Repeat Password" name="psw-repeat" id="password-repeat" required>
+                      <span class="toggle-password" data-target="password-repeat">🙉</span>
+                  </div>
+              </div>
+              <button type="submit">Register</button>
+          </div>
+
+          <div>
+              <span class="reg">Already have an account? <a href="/login/login.html">Sign in!</a></span>
+          </div>
+      </form>
+
+  </div>
+
+  <footer>
+    <small>© <span id="year"></span> Team 3</small>
+  </footer>
+  <script defer src="script.js"></script>
+</body>
+</html>

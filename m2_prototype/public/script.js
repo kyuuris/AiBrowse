@@ -75,3 +75,42 @@ runSearch(location.search);
 window.addEventListener("popstate", () => {
   runSearch(location.search);
 });
+
+// account page
+if (window.location.pathname === '/account.html') {
+  fetch('/users/account')
+    .then(response => response.json())
+    .then(data => {
+      if (data.username && data.email) {
+        document.getElementById('account-username').textContent = data.username;
+        document.getElementById('account-email').textContent = data.email;
+      } else {
+        alert('Failed to load account information.');
+        window.location.href = '/login/login.html'; // Redirect to login if not logged in or data missing
+      }
+    })
+    .catch(error => {
+      console.error('Error fetching account data:', error);
+      alert('Error loading account information.');
+      window.location.href = '/login/login.html'; // Redirect to login on error
+    });
+
+  document.getElementById('logout-button').addEventListener('click', function() {
+    fetch('/users/logout', {
+      method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+      if (data.message) {
+        alert(data.message);
+        window.location.href = '/login/login.html'; // Redirect to login after logout
+      } else {
+        alert('Logout failed.');
+      }
+    })
+    .catch(error => {
+      console.error('Error during logout:', error);
+      alert('Error during logout.');
+    });
+  });
+}
