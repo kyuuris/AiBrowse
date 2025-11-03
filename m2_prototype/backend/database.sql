@@ -43,6 +43,25 @@ CREATE TABLE tools (
   INDEX idx_tools_category (category)
 );
 
+CREATE TABLE listings (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  category VARCHAR(50),
+  description TEXT,
+  website VARCHAR(255),
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE reviews (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  tool_id INT,
+  reviewText TEXT,
+  rating INT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (tool_id) REFERENCES listings(id)
+);
+
+
 -- test users
 INSERT INTO users(username, password_hash, first_name, last_name, email)
 VALUES ('testuser',

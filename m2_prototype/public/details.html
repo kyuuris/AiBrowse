@@ -32,6 +32,34 @@
           </div>
         `;
       })
+
+      
   </script>
+  <section id="reviews-section" class="card review-section">
+    <h2>User Reviews</h2>
+    <div id="reviews"></div>
+  
+    <form id="reviewForm">
+      <div class="label-input-group">
+        <label for="reviewText">Your Review</label>
+        <textarea id="reviewText" placeholder="Share your experience..." required></textarea>
+      </div>
+  
+      <div class="label-input-group">
+        <label for="rating">Rating</label>
+        <select id="rating" required>
+          <option value="">Select rating</option>
+          <option value="5">⭐️⭐️⭐️⭐️⭐️</option>
+          <option value="4">⭐️⭐️⭐️⭐️</option>
+          <option value="3">⭐️⭐️⭐️</option>
+          <option value="2">⭐️⭐️</option>
+          <option value="1">⭐️</option>
+        </select>
+      </div>
+  
+      <button type="submit">Submit Review</button>
+    </form>
+  </section>
+
 </body>
 </html>

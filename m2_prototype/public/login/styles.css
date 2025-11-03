@@ -405,3 +405,105 @@ footer {
     font-size: 1.2em;
     color: #888;
 }
+/* ===========================
+   Listing & Review Styling
+   =========================== */
+
+   .listing-form, .review-section {
+    background-color: #fff;
+    color: #111;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 30px;
+    width: 600px;
+    margin: 40px auto;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.1);
+  }
+  
+  .form-title {
+    color: #111;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  
+  .label-input-group textarea,
+  .label-input-group select,
+  .label-input-group input[type="url"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #aaa;
+    border-radius: 6px;
+    font-size: 1em;
+    background-color: #f8f9fa;
+    box-sizing: border-box;
+    color: #111;
+  }
+  
+  .label-input-group select {
+    appearance: none;
+    background: #f8f9fa;
+  }
+  
+  .label-input-group textarea {
+    resize: vertical;
+    height: 100px;
+  }
+  
+  .button-container {
+    text-align: center;
+  }
+  
+  #saveListingBtn {
+    width: 100%;
+    background-color: #FFD700;
+    color: #111;
+    font-weight: bold;
+    border: none;
+    padding: 12px;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  
+  #saveListingBtn:hover {
+    background-color: #f7ca00;
+  }
+  
+  /* Review section */
+  .review-section h2 {
+    color: #111;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  
+  #reviews {
+    margin-bottom: 20px;
+    background: #f5f5f5;
+    border-radius: 8px;
+    padding: 10px;
+    color: #333;
+  }
+  
+  #reviews p {
+    border-bottom: 1px solid #ccc;
+    padding: 8px 0;
+  }
+  
+  #reviewForm textarea {
+    height: 80px;
+  }
+  
+  #reviewForm button {
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  
+  #reviewForm button:hover {
+    background-color: #0056b3;
+  }
+  

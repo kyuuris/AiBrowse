@@ -121,3 +121,60 @@ app.post("/users/forgot-password", async (req, res) => {
 // start server
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));
+
+
+
+// AI Tool Listings
+app.post('/listings', async (req, res) => {
+  const { name, category, description, website } = req.body;
+  try {
+    await db.query(
+      'INSERT INTO listings (name, category, description, website) VALUES (?, ?, ?, ?)',
+      [name, category, description, website]
+    );
+    res.json({ message: 'Listing saved successfully!' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Database error creating listing.' });
+  }
+});
+
+app.get('/listings/:id', async (req, res) => {
+  const [rows] = await db.query('SELECT * FROM listings WHERE id=?', [req.params.id]);
+  if (!rows.length) return res.status(404).json({ message: 'Listing not found.' });
+  res.json(rows[0]);
+});
+
+app.put('/listings/:id', async (req, res) => {
+  const { name, category, description, website } = req.body;
+  try {
+    await db.query(
+      'UPDATE listings SET name=?, category=?, description=?, website=? WHERE id=?',
+      [name, category, description, website, req.params.id]
+    );
+    res.json({ message: 'Listing updated successfully!' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Database error updating listing.' });
+  }
+});
+
+// Reviews
+app.post('/reviews', async (req, res) => {
+  const { reviewText, rating } = req.body;
+  try {
+    await db.query(
+      'INSERT INTO reviews (reviewText, rating) VALUES (?, ?)',
+      [reviewText, rating]
+    );
+    res.json({ message: 'Review submitted successfully!' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Database error adding review.' });
+  }
+});
+
+app.get('/reviews/:toolId', async (req, res) => {
+  const [rows] = await db.query('SELECT * FROM reviews WHERE tool_id=?', [req.params.toolId]);
+  res.json(rows);
+});

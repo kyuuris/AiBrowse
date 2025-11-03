@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Create or Edit Listing</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/index.html">Home</a>
+        <div class="navbar-right">
+          <a href="/team/index.html">Team</a>
+          <a href="/login/account.html">User</a>
+    </div>
+  </nav>
+
+  <div class="main-content">
+    <form id="listingForm" class="card listing-form">
+      <h1 class="form-title">Post AI Tool</h1>
+
+      <div class="label-input-group">
+        <label for="name">Tool Name</label>
+        <input type="text" id="name" placeholder="Enter tool name" required>
+      </div>
+
+      <div class="label-input-group">
+        <label for="category">Category</label>
+        <select id="category" required>
+          <option value="">Select a category</option>
+          <option value="academic_assistance">Academic Assistance</option>
+          <option value="productivity">Productivity</option>
+          <option value="career_development">Career Development</option>
+          <option value="mental_health">Mental Health</option>
+          <option value="creative_tools">Creative Tools</option>
+        </select>
+      </div>
+
+      <div class="label-input-group">
+        <label for="description">Description</label>
+        <textarea id="description" rows="4" placeholder="Describe your AI tool..." required></textarea>
+      </div>
+
+      <div class="label-input-group">
+        <label for="website">Website / Link</label>
+        <input type="url" id="website" placeholder="https://example.com" required>
+      </div>
+
+      <div class="button-container">
+        <button type="submit" id="saveListingBtn">Save Listing</button>
+      </div>
+    </form>
+  </div>
+
+  <footer>
+    <small>© <span id="year"></span> Team 3</small>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
