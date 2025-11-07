@@ -5,6 +5,8 @@ USE VP;
 -- start fresh if you re-run
 DROP TABLE IF EXISTS tools;
 DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS reviews;
+DROP TABLE IF EXISTS listings;
 
 -- one table for the users
 CREATE TABLE users (
