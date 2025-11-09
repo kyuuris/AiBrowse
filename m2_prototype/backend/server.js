@@ -4,6 +4,7 @@ import "dotenv/config";
 import path from "path";
 import { fileURLToPath } from "url";
 import bcrypt from "bcrypt";
+import { error } from "console";
 
 // setup paths
 const __filename = fileURLToPath(import.meta.url);
@@ -128,6 +129,17 @@ app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`)
 app.post('/listings', async (req, res) => {
   const { name, category, description, website } = req.body;
   try {
+    // check for duplicate name or URL
+    const [dupes] = await db.query(
+      'SELECT * FROM listings WHERE name = ? OR website = ?',
+      [name, website]
+    );
+    if (dupes.length > 0) {
+      // print duplicate listing to console
+      console.log(dupes);
+      throw error("Listing already exists");
+    }
+
     await db.query(
       'INSERT INTO listings (name, category, description, website) VALUES (?, ?, ?, ?)',
       [name, category, description, website]
