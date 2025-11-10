@@ -4,23 +4,20 @@ import "dotenv/config";
 import path from "path";
 import { fileURLToPath } from "url";
 import bcrypt from "bcrypt";
-import { error } from "console";
 
 // setup paths
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// app
+// app setup
 const app = express();
-
-// parse json body
 app.use(express.json());
 
-// serve files from ../public
+// static folder
 const PUBLIC_DIR = path.join(__dirname, "../public");
 app.use(express.static(PUBLIC_DIR));
 
-// database connection
+// database
 const db = await mysql.createPool({
   host: process.env.DB_HOST,
   user: process.env.DB_USER,
@@ -28,165 +25,268 @@ const db = await mysql.createPool({
   database: process.env.DB_NAME,
 });
 
-// root route → serve index.html
+// helper to check valid positive int
+function isValidId(n) {
+  const x = Number(n);
+  return Number.isInteger(x) && x > 0;
+}
+
+// home
 app.get("/", (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, "index.html"));
 });
 
-// search route
+// search
 app.get("/search", async (req, res) => {
-  const search = req.query.q || "";
+  const q = req.query.q || "";
   const category = req.query.category || "";
 
   let sql = `
     SELECT id, name, short_description, category, use_case,
-          pricing, platform, features, website_url,
-          image_url, thumbnail_url
+           platform, features, website_url,
+           image_url, thumbnail_url
     FROM tools
   `;
   const where = [];
   const params = [];
 
-  if (search) {
+  if (q) {
     where.push("(name LIKE ? OR short_description LIKE ? OR use_case LIKE ?)");
-    params.push(`%${search}%`, `%${search}%`, `%${search}%`);
+    params.push(`%${q}%`, `%${q}%`, `%${q}%`);
   }
   if (category) {
     where.push("category = ?");
     params.push(category);
   }
-  if (where.length) sql += " WHERE " + where.join(" AND ");
+  if (where.length) {
+    sql += " WHERE " + where.join(" AND ");
+  }
   sql += " ORDER BY created_at DESC LIMIT 50";
 
-  const [rows] = await db.query(sql, params);
-  res.json(rows);
+  try {
+    const [rows] = await db.query(sql, params);
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Database error." });
+  }
 });
 
-// item details route
+// single item
 app.get("/item/:id", async (req, res) => {
   const id = Number(req.params.id);
-  if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ error: "bad id" });
-
-  const [rows] = await db.query(
-    `SELECT id, name, short_description, category, use_case,
-            pricing, platform, features, website_url,
-            image_url, thumbnail_url, created_at
-     FROM tools
-     WHERE id = ? LIMIT 1`,
-    [id]
-  );
-  res.json(rows[0]);
-});
-
-// user authentication route
-app.post("/auth/login", async (req, res) => {
-  const { email, password } = req.body || {};
-
-  if (!email || !password) {
-    return res.status(400).json({ error: "Invalid input" });
+  if (!isValidId(id)) {
+    return res.status(400).json({ error: "Invalid id." });
   }
 
-  const [rows] = await db.query(
-    "SELECT id, password_hash FROM users WHERE email = ? LIMIT 1",
-    [email]
-  );
-
-  const user = rows[0];
-  if (!user) {
-    return res.status(401).json({ error: "Invalid credentials" });
-  }
-
-  const match = await bcrypt.compare(password, user.password_hash);
-  if (!match) {
-    return res.status(401).json({ error: "Invalid credentials" });
-  }
-
-  res.json({ ok: true, userId: user.id });
-});
-
-// forgot password route
-app.post("/users/forgot-password", async (req, res) => {
-  const { email } = req.body || {};
-
-  if (!email) {
-    return res.status(400).json({ message: "Email is required." });
-  }
-
-  
-  // Send email to user with link to reset
-
-
-  res.json({ message: "If an account with that email exists, a password reset link has been sent." });
-});
-
-// start server
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));
-
-
-
-// AI Tool Listings
-app.post('/listings', async (req, res) => {
-  const { name, category, description, website } = req.body;
   try {
-    // check for duplicate name or URL
-    const [dupes] = await db.query(
-      'SELECT * FROM listings WHERE name = ? OR website = ?',
-      [name, website]
+    const [rows] = await db.query("SELECT * FROM tools WHERE id = ? LIMIT 1", [id]);
+    if (!rows.length) {
+      return res.status(404).json({ error: "Not found." });
+    }
+    res.json(rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Database error." });
+  }
+});
+
+// login
+app.post("/auth/login", async (req, res) => {
+  const { email, password } = req.body;
+  if (!email || !password) {
+    return res.status(400).json({ error: "Invalid input." });
+  }
+
+  try {
+    const [rows] = await db.query(
+      "SELECT id, password_hash FROM users WHERE email = ? LIMIT 1",
+      [email]
     );
-    if (dupes.length > 0) {
-      // print duplicate listing to console
-      console.log(dupes);
-      throw error("Listing already exists");
+    const user = rows[0];
+    if (!user) {
+      return res.status(401).json({ error: "Invalid credentials." });
     }
 
-    await db.query(
-      'INSERT INTO listings (name, category, description, website) VALUES (?, ?, ?, ?)',
-      [name, category, description, website]
-    );
-    res.json({ message: 'Listing saved successfully!' });
+    const ok = await bcrypt.compare(password, user.password_hash);
+    if (!ok) {
+      return res.status(401).json({ error: "Invalid credentials." });
+    }
+
+    res.json({ ok: true, userId: user.id });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Database error creating listing.' });
+    res.status(500).json({ error: "Database error." });
   }
 });
 
-app.get('/listings/:id', async (req, res) => {
-  const [rows] = await db.query('SELECT * FROM listings WHERE id=?', [req.params.id]);
-  if (!rows.length) return res.status(404).json({ message: 'Listing not found.' });
-  res.json(rows[0]);
+// forgot password
+app.post("/users/forgot-password", async (req, res) => {
+  const { email } = req.body;
+  if (!email) {
+    return res.status(400).json({ message: "Email required." });
+  }
+
+  // send reset email here
+  res.json({ message: "If account exists, reset link sent." });
 });
 
-app.put('/listings/:id', async (req, res) => {
-  const { name, category, description, website } = req.body;
+// tool details
+app.get("/tools/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!isValidId(id)) {
+    return res.status(400).json({ error: "Invalid id." });
+  }
+  try {
+    const [rows] = await db.query("SELECT * FROM tools WHERE id = ? LIMIT 1", [id]);
+    if (!rows.length) {
+      return res.status(404).json({ error: "Not found." });
+    }
+    res.json(rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Database error." });
+  }
+});
+
+// create tool
+app.post("/tools", async (req, res) => {
+  const {
+    name,
+    short_description,
+    category,
+    use_case,
+    platform,
+    features,
+    website_url,
+    image_url,
+    thumbnail_url,
+  } = req.body || {};
+
+  if (!name || !website_url) {
+    return res.status(400).json({ message: "name and website_url required." });
+  }
+
+  try {
+    const [r] = await db.query(
+      `INSERT INTO tools
+       (name, short_description, category, use_case, platform, features, website_url, image_url, thumbnail_url)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        name,
+        short_description || null,
+        category || "academic_assistance",
+        use_case || null,
+        platform || "web",
+        features || null,
+        website_url,
+        image_url || null,
+        thumbnail_url || null,
+      ]
+    );
+    res.status(201).json({ message: "Tool added.", id: r.insertId });
+  } catch (err) {
+    if (err.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({ message: "Tool with this name or website exists." });
+    }
+    console.error(err);
+    res.status(500).json({ message: "Database error." });
+  }
+});
+
+// update tool
+app.put("/tools/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!isValidId(id)) {
+    return res.status(400).json({ message: "Invalid id." });
+  }
+
+  const {
+    name,
+    short_description,
+    category,
+    use_case,
+    platform,
+    features,
+    website_url,
+    image_url,
+    thumbnail_url,
+  } = req.body || {};
+
+  if (!name || !website_url) {
+    return res.status(400).json({ message: "name and website_url required." });
+  }
+
+  try {
+    const [r] = await db.query(
+      `UPDATE tools SET
+         name=?, short_description=?, category=?, use_case=?, platform=?, features=?,
+         website_url=?, image_url=?, thumbnail_url=?
+       WHERE id=?`,
+      [
+        name,
+        short_description || null,
+        category || "academic_assistance",
+        use_case || null,
+        platform || "web",
+        features || null,
+        website_url,
+        image_url || null,
+        thumbnail_url || null,
+        id,
+      ]
+    );
+    if (r.affectedRows === 0) {
+      return res.status(404).json({ message: "Not found." });
+    }
+    res.json({ message: "Tool updated." });
+  } catch (err) {
+    if (err.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({ message: "Tool with this name or website exists." });
+    }
+    console.error(err);
+    res.status(500).json({ message: "Database error." });
+  }
+});
+
+// reviews
+app.post("/reviews", async (req, res) => {
+  const { tool_id, reviewText, rating } = req.body || {};
+  const toolIdNum = Number(tool_id);
+  const ratingNum = Number(rating);
+
+  if (!isValidId(toolIdNum) || !reviewText || !Number.isInteger(ratingNum) || ratingNum < 1 || ratingNum > 5) {
+    return res.status(400).json({ message: "Invalid input." });
+  }
+
   try {
     await db.query(
-      'UPDATE listings SET name=?, category=?, description=?, website=? WHERE id=?',
-      [name, category, description, website, req.params.id]
+      "INSERT INTO reviews (tool_id, reviewText, rating) VALUES (?, ?, ?)",
+      [toolIdNum, reviewText.trim(), ratingNum]
     );
-    res.json({ message: 'Listing updated successfully!' });
+    res.status(201).json({ message: "Review added." });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Database error updating listing.' });
+    res.status(500).json({ message: "Database error." });
   }
 });
 
-// Reviews
-app.post('/reviews', async (req, res) => {
-  const { reviewText, rating } = req.body;
+app.get("/reviews/:toolId", async (req, res) => {
+  const toolId = Number(req.params.toolId);
+  if (!isValidId(toolId)) {
+    return res.status(400).json({ message: "Invalid id." });
+  }
   try {
-    await db.query(
-      'INSERT INTO reviews (reviewText, rating) VALUES (?, ?)',
-      [reviewText, rating]
-    );
-    res.json({ message: 'Review submitted successfully!' });
+    const [rows] = await db.query("SELECT * FROM reviews WHERE tool_id = ?", [toolId]);
+    res.json(rows);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: 'Database error adding review.' });
+    res.status(500).json({ message: "Database error." });
   }
 });
 
-app.get('/reviews/:toolId', async (req, res) => {
-  const [rows] = await db.query('SELECT * FROM reviews WHERE tool_id=?', [req.params.toolId]);
-  res.json(rows);
+// start
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Server running at http://localhost:${PORT}`);
 });

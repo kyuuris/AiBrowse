@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Create or Edit Listing</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8" />
+  <title>Post AI Tool</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-    <nav class="navbar">
-        <a href="/index.html">Home</a>
-        <div class="navbar-right">
-          <a href="/team/index.html">Team</a>
-          <a href="/login/account.html">User</a>
+  <nav class="navbar">
+    <a href="/index.html">Home</a>
+    <div class="navbar-right">
+      <a href="/team/index.html">Team</a>
+      <a href="/login/account.html">User</a>
     </div>
   </nav>
 
@@ -19,7 +20,7 @@
 
       <div class="label-input-group">
         <label for="name">Tool Name</label>
-        <input type="text" id="name" placeholder="Enter tool name" required>
+        <input type="text" id="name" placeholder="Enter tool name" required />
       </div>
 
       <div class="label-input-group">
@@ -35,17 +36,42 @@
       </div>
 
       <div class="label-input-group">
-        <label for="description">Description</label>
-        <textarea id="description" rows="4" placeholder="Describe your AI tool..." required></textarea>
+        <label for="description">Short Description</label>
+        <textarea id="description" rows="3" placeholder="Brief description..." required></textarea>
       </div>
 
       <div class="label-input-group">
-        <label for="website">Website / Link</label>
-        <input type="url" id="website" placeholder="https://example.com" required>
+        <label for="use_case">Use Case</label>
+        <input type="text" id="use_case" placeholder="example: writing assistance" />
+      </div>
+
+      <div class="label-input-group">
+        <label for="platform">Platform</label>
+        <select id="platform">
+          <option value="web">Web</option>
+          <option value="api">API</option>
+          <option value="desktop">Desktop</option>
+          <option value="mobile">Mobile</option>
+        </select>
+      </div>
+
+      <div class="label-input-group">
+        <label for="features">Features</label>
+        <input type="text" id="features" placeholder="example: chatbot" />
+      </div>
+
+      <div class="label-input-group">
+        <label for="website">Website</label>
+        <input type="url" id="website" placeholder="https://example.com" required />
+      </div>
+
+      <div class="label-input-group">
+        <label for="image_url">Image URL</label>
+        <input type="url" id="image_url" placeholder="/images/tool.png" />
       </div>
 
       <div class="button-container">
-        <button type="submit" id="saveListingBtn">Save Listing</button>
+        <button type="submit" id="saveListingBtn">Save Tool</button>
       </div>
     </form>
   </div>
@@ -54,6 +80,9 @@
     <small>© <span id="year"></span> Team 3</small>
   </footer>
 
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
   <script src="script.js"></script>
 </body>
 </html>
