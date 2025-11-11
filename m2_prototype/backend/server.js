@@ -92,31 +92,37 @@ app.get("/item/:id", async (req, res) => {
 });
 
 // login
-app.post("/auth/login", async (req, res) => {
-  const { email, password } = req.body;
-  if (!email || !password) {
-    return res.status(400).json({ error: "Invalid input." });
+app.post("/users/login", async (req, res) => {
+  const { username, password } = req.body;
+
+  if (!username || !password) {
+    return res.status(400).json({ message: "Missing username or password." });
   }
 
   try {
     const [rows] = await db.query(
-      "SELECT id, password_hash FROM users WHERE email = ? LIMIT 1",
-      [email]
+      "SELECT id, password_hash FROM users WHERE username = ? LIMIT 1",
+      [username]
     );
+
+    if (!rows.length) {
+      return res.status(401).json({ message: "Invalid username or password." });
+    }
+
     const user = rows[0];
-    if (!user) {
-      return res.status(401).json({ error: "Invalid credentials." });
+    const valid = await bcrypt.compare(password, user.password_hash);
+
+    if (!valid) {
+      return res.status(401).json({ message: "Invalid username or password." });
     }
 
-    const ok = await bcrypt.compare(password, user.password_hash);
-    if (!ok) {
-      return res.status(401).json({ error: "Invalid credentials." });
-    }
-
-    res.json({ ok: true, userId: user.id });
+    res.json({
+      message: "Login successful!",
+      redirectUrl: "/account.html"
+    });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Database error." });
+    console.error("Login error:", err);
+    res.status(500).json({ message: "Something went wrong." });
   }
 });
 

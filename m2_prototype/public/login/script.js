@@ -221,10 +221,10 @@ document.querySelectorAll('.toggle-password').forEach(toggle => {
         toggle.addEventListener('click', () => {
             if (passwordInput.type === 'password') {
                 passwordInput.type = 'text';
-                toggle.textContent = '🙈'; // Change icon to hidden
+                toggle.textContent = '🙉'; // Change icon to hidden
             } else {
                 passwordInput.type = 'password';
-                toggle.textContent = '🙉'; // Change icon to visible
+                toggle.textContent = '🙉🙈'; // Change icon to visible
             }
         });
     }
