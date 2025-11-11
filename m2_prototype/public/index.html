@@ -1,10 +1,20 @@
 <!doctype html>
 <html>
 <head>
-  <title>CSC 648/848 – Vertical Prototype</title>
+  <title>AIBrowse</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    h1.page-title {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 2em;
+      font-weight: bold;
+    }
+  </style>
 </head>
 <body>
+  <h1 class="page-title">AIBrowse</h1>
+
   <nav class="navbar">
     <a href="/index.html">Home</a>
     <div>
@@ -13,13 +23,15 @@
       <a href="/ai_tool_listing/create_listing.html">Post AI Tool</a>
     </div>
   </nav>
+
   <header><strong>SFSU Software Engineering Project CSC 648-848, Fall 2025</strong></header>
 
   <form id="search_form">
     <input 
-    id="q" placeholder="Search"
-    maxlength="40"
-    pattern="[A-Za-z0-9 ]*"
+      id="q" 
+      placeholder="Search"
+      maxlength="40"
+      pattern="[A-Za-z0-9 ]*"
     />
     <select id="category">
       <option value="">Any Category</option>
