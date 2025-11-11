@@ -159,8 +159,6 @@ app.post("/tools", async (req, res) => {
     platform,
     features,
     website_url,
-    image_url,
-    thumbnail_url,
   } = req.body || {};
 
   if (!name || !website_url) {
@@ -170,8 +168,8 @@ app.post("/tools", async (req, res) => {
   try {
     const [r] = await db.query(
       `INSERT INTO tools
-       (name, short_description, category, use_case, platform, features, website_url, image_url, thumbnail_url)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (name, short_description, category, use_case, platform, features, website_url)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [
         name,
         short_description || null,
@@ -180,8 +178,6 @@ app.post("/tools", async (req, res) => {
         platform || "web",
         features || null,
         website_url,
-        image_url || null,
-        thumbnail_url || null,
       ]
     );
     res.status(201).json({ message: "Tool added.", id: r.insertId });
@@ -209,7 +205,6 @@ app.put("/tools/:id", async (req, res) => {
     platform,
     features,
     website_url,
-    image_url,
     thumbnail_url,
   } = req.body || {};
 
@@ -221,7 +216,7 @@ app.put("/tools/:id", async (req, res) => {
     const [r] = await db.query(
       `UPDATE tools SET
          name=?, short_description=?, category=?, use_case=?, platform=?, features=?,
-         website_url=?, image_url=?, thumbnail_url=?
+         website_url=?, thumbnail_url=?
        WHERE id=?`,
       [
         name,
@@ -231,7 +226,6 @@ app.put("/tools/:id", async (req, res) => {
         platform || "web",
         features || null,
         website_url,
-        image_url || null,
         thumbnail_url || null,
         id,
       ]

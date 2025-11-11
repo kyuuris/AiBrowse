@@ -62,7 +62,6 @@ if (listingForm) {
       website_url,
       use_case: null,
       features: null,
-      image_url: null,
     };
 
     const toolId = getQueryId("id");
