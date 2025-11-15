@@ -113,3 +113,10 @@ footer {
 small {
   opacity: .9;
 }
+
+.page-title {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 2em;
+  font-weight: bold;
+}
