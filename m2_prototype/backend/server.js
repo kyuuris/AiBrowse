@@ -4,20 +4,37 @@ import "dotenv/config";
 import path from "path";
 import { fileURLToPath } from "url";
 import bcrypt from "bcrypt";
+import session from "express-session";
 
-// setup paths
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// app setup
 const app = express();
+
+// body parsers
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// sessions – cookie lives until browser closes
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || "dev-secret",
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      secure: false,       // keep false for http://localhost
+      // no maxAge => session cookie, dies when browser closes
+      sameSite: "lax"
+    }
+  })
+);
 
 // static folder
 const PUBLIC_DIR = path.join(__dirname, "../public");
 app.use(express.static(PUBLIC_DIR));
 
-// database
+// database pool
 const db = await mysql.createPool({
   host: process.env.DB_HOST,
   user: process.env.DB_USER,
@@ -25,7 +42,6 @@ const db = await mysql.createPool({
   database: process.env.DB_NAME,
 });
 
-// helper to check valid positive int
 function isValidId(n) {
   const x = Number(n);
   return Number.isInteger(x) && x > 0;
@@ -91,51 +107,137 @@ app.get("/item/:id", async (req, res) => {
   }
 });
 
-// login
+// LOGIN
 app.post("/users/login", async (req, res) => {
   const { username, password } = req.body;
 
   if (!username || !password) {
-    return res.status(400).json({ message: "Missing username or password." });
+    return res
+      .status(400)
+      .json({ success: false, message: "Missing username or password." });
   }
 
   try {
     const [rows] = await db.query(
-      "SELECT id, password_hash FROM users WHERE username = ? LIMIT 1",
+      "SELECT id, username, email, role, first_name, last_name, password_hash FROM users WHERE username = ? LIMIT 1",
       [username]
     );
 
     if (!rows.length) {
-      return res.status(401).json({ message: "Invalid username or password." });
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid username or password." });
     }
 
     const user = rows[0];
     const valid = await bcrypt.compare(password, user.password_hash);
 
     if (!valid) {
-      return res.status(401).json({ message: "Invalid username or password." });
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid username or password." });
     }
 
+    // store in session
+    req.session.user = {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role,
+      first_name: user.first_name,
+      last_name: user.last_name
+    };
+    console.log("session after login:", req.session.id, req.session.user);
+
     res.json({
-      message: "Login successful!",
-      redirectUrl: "/account.html"
+      success: true,
+      redirectUrl: "/login/account.html",
     });
   } catch (err) {
     console.error("Login error:", err);
-    res.status(500).json({ message: "Something went wrong." });
+    res
+      .status(500)
+      .json({ success: false, message: "Something went wrong." });
   }
 });
 
-// forgot password
-app.post("/users/forgot-password", async (req, res) => {
-  const { email } = req.body;
-  if (!email) {
-    return res.status(400).json({ message: "Email required." });
+// CURRENT USER
+app.get("/users/account", (req, res) => {
+  console.log('session in /users/account', req.session.id, req.session.user);
+  if (!req.session.user) {
+    return res.status(401).json({ message: "Not logged in." });
+  }
+  const { username, email, role, first_name, last_name } = req.session.user;
+  res.json({ username, email, role, first_name, last_name });
+});
+
+// update current user's account info
+app.put("/users/account", async (req, res) => {
+  if (!req.session.user) {
+    return res.status(401).json({ message: "Not logged in." });
   }
 
-  // send reset email here
-  res.json({ message: "If account exists, reset link sent." });
+  const userId = req.session.user.id;
+  const { first_name, last_name, email, username } = req.body || {};
+
+  if (!first_name || !last_name || !email || !username) {
+    return res.status(400).json({ message: "All fields are required." });
+  }
+
+  try {
+    const [result] = await db.query(
+      `UPDATE users
+       SET first_name = ?, last_name = ?, email = ?, username = ?
+       WHERE id = ?`,
+      [first_name.trim(), last_name.trim(), email.trim(), username.trim(), userId]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    // update session data so UI sees the new values
+    req.session.user.first_name = first_name.trim();
+    req.session.user.last_name = last_name.trim();
+    req.session.user.email = email.trim();
+    req.session.user.username = username.trim();
+
+    res.json({ success: true, message: "Account updated." });
+  } catch (err) {
+    if (err.code === "ER_DUP_ENTRY") {
+      return res
+        .status(409)
+        .json({ message: "Email or username already in use." });
+    }
+    console.error("Account update error:", err);
+    res.status(500).json({ message: "Database error." });
+  }
 });
+
+// LOGOUT
+app.post("/users/logout", (req, res) => {
+  req.session.destroy((err) => {
+    if (err) {
+      console.error("Logout error:", err);
+      return res.status(500).json({ message: "Logout failed." });
+    }
+    res.clearCookie("connect.sid");
+    res.json({ message: "Logged out." });
+  });
+});
+
+// who am i route, used by other pages
+app.get("/users/me", (req, res) => {
+  if (!req.session.user) {
+    return res.json({ loggedIn: false });
+  }
+  const { id, username, email, role, first_name, last_name } = req.session.user;
+  res.json({
+    loggedIn: true,
+    user: { id, username, email, role, first_name, last_name }
+  });
+});
+
 
 // tool details
 app.get("/tools/:id", async (req, res) => {
@@ -189,7 +291,9 @@ app.post("/tools", async (req, res) => {
     res.status(201).json({ message: "Tool added.", id: r.insertId });
   } catch (err) {
     if (err.code === "ER_DUP_ENTRY") {
-      return res.status(409).json({ message: "Tool with this name or website exists." });
+      return res
+        .status(409)
+        .json({ message: "Tool with this name or website exists." });
     }
     console.error(err);
     res.status(500).json({ message: "Database error." });
@@ -242,7 +346,9 @@ app.put("/tools/:id", async (req, res) => {
     res.json({ message: "Tool updated." });
   } catch (err) {
     if (err.code === "ER_DUP_ENTRY") {
-      return res.status(409).json({ message: "Tool with this name or website exists." });
+      return res
+        .status(409)
+        .json({ message: "Tool with this name or website exists." });
     }
     console.error(err);
     res.status(500).json({ message: "Database error." });
@@ -255,7 +361,13 @@ app.post("/reviews", async (req, res) => {
   const toolIdNum = Number(tool_id);
   const ratingNum = Number(rating);
 
-  if (!isValidId(toolIdNum) || !reviewText || !Number.isInteger(ratingNum) || ratingNum < 1 || ratingNum > 5) {
+  if (
+    !isValidId(toolIdNum) ||
+    !reviewText ||
+    !Number.isInteger(ratingNum) ||
+    ratingNum < 1 ||
+    ratingNum > 5
+  ) {
     return res.status(400).json({ message: "Invalid input." });
   }
 
@@ -277,7 +389,10 @@ app.get("/reviews/:toolId", async (req, res) => {
     return res.status(400).json({ message: "Invalid id." });
   }
   try {
-    const [rows] = await db.query("SELECT * FROM reviews WHERE tool_id = ?", [toolId]);
+    const [rows] = await db.query(
+      "SELECT * FROM reviews WHERE tool_id = ?",
+      [toolId]
+    );
     res.json(rows);
   } catch (err) {
     console.error(err);
@@ -285,7 +400,6 @@ app.get("/reviews/:toolId", async (req, res) => {
   }
 });
 
-// start
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);

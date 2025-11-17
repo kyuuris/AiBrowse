@@ -1,3 +1,53 @@
+// who is logged in
+async function getCurrentUser() {
+  try {
+    const res = await fetch('/users/me', {
+      credentials: 'include'
+    });
+    return await res.json();
+  } catch (err) {
+    console.error('getCurrentUser error', err);
+    return { loggedIn: false };
+  }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  // year in footer
+  const y = document.getElementById('year');
+  if (y) y.textContent = new Date().getFullYear();
+
+  // navbar login/user link: hidden by default with class="nav-user-link hidden"
+  const navUserLink = document.querySelector('.navbar-right .nav-user-link');
+
+  // default
+  let me = { loggedIn: false };
+
+  try {
+    me = await getCurrentUser();
+  } catch (err) {
+    console.error('navbar getCurrentUser error', err);
+  }
+
+  if (navUserLink) {
+    if (me.loggedIn) {
+      navUserLink.textContent = 'Account';
+      navUserLink.setAttribute('href', '/login/account.html');
+    } else {
+      navUserLink.textContent = 'Login';
+      navUserLink.setAttribute('href', '/login/login.html');
+    }
+    // show only after decision
+    navUserLink.classList.remove('hidden');
+  }
+
+  // protect this page so only logged in users can create/review
+  const listingForm = document.getElementById("listingForm");
+  if (listingForm && !me.loggedIn) {
+    alert('Please log in to create a listing.');
+    window.location.href = '/login/login.html';
+  }
+});
+
 // Helpers
 function getQueryId(param) {
   const url = new URL(window.location.href);

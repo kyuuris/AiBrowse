@@ -48,3 +48,7 @@ small{opacity:.9}
   background: #374468;
   transition: background 0.2s ease;
 }
+
+.hidden {
+  visibility: hidden;
+}

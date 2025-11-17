@@ -120,3 +120,7 @@ small {
   font-size: 2em;
   font-weight: bold;
 }
+
+.hidden {
+  visibility: hidden;
+}
