@@ -53,10 +53,13 @@ app.get("/", (_req, res) => {
 });
 
 // search
+// needs at least minimal header/inline comments
 app.get("/search", async (req, res) => {
   const q = req.query.q || "";
   const category = req.query.category || "";
 
+  // style guide mentions that indents should be 2 spaces, but lining variables
+  //   up does not seem to be explicitly mentioned as a good or bad alternative
   let sql = `
     SELECT id, name, short_description, category, use_case,
            platform, features, website_url,
@@ -80,6 +83,8 @@ app.get("/search", async (req, res) => {
   sql += " ORDER BY created_at DESC LIMIT 50";
 
   try {
+    // variables in general should be declared at the top,
+    //   but this placement seems ok since it allows it to be const
     const [rows] = await db.query(sql, params);
     res.json(rows);
   } catch (err) {
