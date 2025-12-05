@@ -32,7 +32,6 @@ app.use(
 
 // static folder
 const PUBLIC_DIR = path.join(__dirname, "../public");
-app.use(express.static(PUBLIC_DIR));
 
 // database pool
 const db = await mysql.createPool({
@@ -404,6 +403,8 @@ app.get("/reviews/:toolId", async (req, res) => {
     res.status(500).json({ message: "Database error." });
   }
 });
+
+app.use(express.static(PUBLIC_DIR));
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
