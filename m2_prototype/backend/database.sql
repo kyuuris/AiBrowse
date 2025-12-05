@@ -62,14 +62,14 @@ CREATE TABLE reviews (
 INSERT INTO users(username, password_hash, first_name, last_name, email, role)
 VALUES 
   ('testuser',
-    '$2b$10$w0mbaUHBb2upna4CROZQo.FJL8AEjdRGwHsyr/D0dJHD0YSEq5Jba',
+    '$2a$12$fS5PPytOEk7rL1qZGmxpd.C3exjWWiEqH0xdv36LFOsyYDSRhHPaK',
     'Test',
     'User',
     'test@gmail.com',
     'user'
   ),
   ('kenneth',
-    '$2b$10$T83N6cd7E47XkYZ/ZuqIAeRhg/ZHYQyiG7Y/CCLAgwF8wAxG3G4wy',
+    '$2a$12$.FBD6hgEh9j4Fs8TlmwB7OzhGO/HFC9eha57LYtdRsN8BEhQNwovO',
     'Kenneth',
     'Luong',
     'kenneth@gmail.com',
