@@ -257,39 +257,38 @@ app.get("/users/me", (req, res) => {
   });
 });
 
+// new password
+app.post("/users/reset-password", async (req, res) => {
+  const { email, newPassword } = req.body;
 
-// ⭐⭐⭐ NEW CHANGE PASSWORD ROUTE ⭐⭐⭐
-app.put("/users/change-password", async (req, res) => {
-  if (!req.session.user) {
-    return res.status(401).json({ message: "Not logged in." });
-  }
-
-  const userId = req.session.user.id;
-  const { newPassword } = req.body || {};
-
-  if (!newPassword || newPassword.length < 6) {
-    return res.status(400).json({ message: "Password too short." });
+  if (!email || !newPassword) {
+    return res.status(400).json({ message: "Missing required fields." });
   }
 
   try {
+    const [rows] = await db.query(
+      "SELECT id FROM users WHERE email = ? LIMIT 1",
+      [email]
+    );
+
+    if (!rows.length) {
+      return res.status(404).json({ message: "Email not found." });
+    }
+
+    const userId = rows[0].id;
     const hash = await bcrypt.hash(newPassword, 10);
 
-    const [result] = await db.query(
+    await db.query(
       "UPDATE users SET password_hash = ? WHERE id = ?",
       [hash, userId]
     );
 
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ message: "User not found." });
-    }
-
-    res.json({ success: true, message: "Password updated." });
+    res.json({ message: "Password updated." });
   } catch (err) {
-    console.error("Password update error:", err);
-    res.status(500).json({ message: "Database error." });
+    console.error("Reset error:", err);
+    res.status(500).json({ message: "Server error." });
   }
 });
-
 
 // TOOL DETAILS
 app.get("/tools/:id", async (req, res) => {
