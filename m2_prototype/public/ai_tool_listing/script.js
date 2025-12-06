@@ -104,14 +104,17 @@ if (listingForm) {
     }
 
     // Build payload for /tools endpoints
+    const use_case = document.getElementById("use_case").value.trim();
+    const features = document.getElementById("features").value.trim();
+
     const payload = {
       name,
       short_description,
       category,
       platform,
       website_url,
-      use_case: null,
-      features: null,
+      use_case: use_case || null,
+      features: features || null,
     };
 
     const toolId = getQueryId("id");
