@@ -11,11 +11,9 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 
-// body parsers
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// sessions – cookie lives until browser closes
 app.use(
   session({
     secret: process.env.SESSION_SECRET || "dev-secret",
@@ -23,17 +21,14 @@ app.use(
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: false,       // keep false for http://localhost
-      // no maxAge => session cookie, dies when browser closes
+      secure: false,
       sameSite: "lax"
     }
   })
 );
 
-// static folder
 const PUBLIC_DIR = path.join(__dirname, "../public");
 
-// database pool
 const db = await mysql.createPool({
   host: process.env.DB_HOST,
   user: process.env.DB_USER,
@@ -46,19 +41,14 @@ function isValidId(n) {
   return Number.isInteger(x) && x > 0;
 }
 
-// home
 app.get("/", (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, "index.html"));
 });
 
-// search
-// needs at least minimal header/inline comments
 app.get("/search", async (req, res) => {
   const q = req.query.q || "";
   const category = req.query.category || "";
 
-  // style guide mentions that indents should be 2 spaces, but lining variables
-  //   up does not seem to be explicitly mentioned as a good or bad alternative
   let sql = `
     SELECT id, name, short_description, category, use_case,
            platform, features, website_url,
@@ -82,8 +72,6 @@ app.get("/search", async (req, res) => {
   sql += " ORDER BY created_at DESC LIMIT 50";
 
   try {
-    // variables in general should be declared at the top,
-    //   but this placement seems ok since it allows it to be const
     const [rows] = await db.query(sql, params);
     res.json(rows);
   } catch (err) {
@@ -92,7 +80,6 @@ app.get("/search", async (req, res) => {
   }
 });
 
-// single item
 app.get("/item/:id", async (req, res) => {
   const id = Number(req.params.id);
   if (!isValidId(id)) {
@@ -110,6 +97,7 @@ app.get("/item/:id", async (req, res) => {
     res.status(500).json({ error: "Database error." });
   }
 });
+
 
 // LOGIN
 app.post("/users/login", async (req, res) => {
@@ -142,7 +130,6 @@ app.post("/users/login", async (req, res) => {
         .json({ success: false, message: "Invalid username or password." });
     }
 
-    // store in session
     req.session.user = {
       id: user.id,
       username: user.username,
@@ -165,9 +152,10 @@ app.post("/users/login", async (req, res) => {
   }
 });
 
+
 // CURRENT USER
 app.get("/users/account", (req, res) => {
-  console.log('session in /users/account', req.session.id, req.session.user);
+  console.log("session in /users/account", req.session.id, req.session.user);
   if (!req.session.user) {
     return res.status(401).json({ message: "Not logged in." });
   }
@@ -175,7 +163,8 @@ app.get("/users/account", (req, res) => {
   res.json({ username, email, role, first_name, last_name });
 });
 
-// update current user's account info
+
+// UPDATE USER INFO
 app.put("/users/account", async (req, res) => {
   if (!req.session.user) {
     return res.status(401).json({ message: "Not logged in." });
@@ -200,7 +189,6 @@ app.put("/users/account", async (req, res) => {
       return res.status(404).json({ message: "User not found." });
     }
 
-    // update session data so UI sees the new values
     req.session.user.first_name = first_name.trim();
     req.session.user.last_name = last_name.trim();
     req.session.user.email = email.trim();
@@ -218,6 +206,7 @@ app.put("/users/account", async (req, res) => {
   }
 });
 
+
 // LOGOUT
 app.post("/users/logout", (req, res) => {
   req.session.destroy((err) => {
@@ -230,7 +219,8 @@ app.post("/users/logout", (req, res) => {
   });
 });
 
-// who am i route, used by other pages
+
+// WHO AM I
 app.get("/users/me", (req, res) => {
   if (!req.session.user) {
     return res.json({ loggedIn: false });
@@ -243,7 +233,40 @@ app.get("/users/me", (req, res) => {
 });
 
 
-// tool details
+// ⭐⭐⭐ NEW CHANGE PASSWORD ROUTE ⭐⭐⭐
+app.put("/users/change-password", async (req, res) => {
+  if (!req.session.user) {
+    return res.status(401).json({ message: "Not logged in." });
+  }
+
+  const userId = req.session.user.id;
+  const { newPassword } = req.body || {};
+
+  if (!newPassword || newPassword.length < 6) {
+    return res.status(400).json({ message: "Password too short." });
+  }
+
+  try {
+    const hash = await bcrypt.hash(newPassword, 10);
+
+    const [result] = await db.query(
+      "UPDATE users SET password_hash = ? WHERE id = ?",
+      [hash, userId]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    res.json({ success: true, message: "Password updated." });
+  } catch (err) {
+    console.error("Password update error:", err);
+    res.status(500).json({ message: "Database error." });
+  }
+});
+
+
+// TOOL DETAILS
 app.get("/tools/:id", async (req, res) => {
   const id = Number(req.params.id);
   if (!isValidId(id)) {
@@ -261,7 +284,7 @@ app.get("/tools/:id", async (req, res) => {
   }
 });
 
-// create tool
+// CREATE TOOL
 app.post("/tools", async (req, res) => {
   const {
     name,
@@ -304,7 +327,7 @@ app.post("/tools", async (req, res) => {
   }
 });
 
-// update tool
+// UPDATE TOOL
 app.put("/tools/:id", async (req, res) => {
   const id = Number(req.params.id);
   if (!isValidId(id)) {
@@ -359,7 +382,7 @@ app.put("/tools/:id", async (req, res) => {
   }
 });
 
-// reviews
+// REVIEWS
 app.post("/reviews", async (req, res) => {
   const { tool_id, reviewText, rating } = req.body || {};
   const toolIdNum = Number(tool_id);

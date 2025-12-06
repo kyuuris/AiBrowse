@@ -26,6 +26,8 @@
 
   <div class="main-content">
     <div class="account-layout">
+
+      <!-- Left side -->
       <div class="account-info-section">
         <div class="form-group">
           <label for="first-name">First name</label>
@@ -36,23 +38,39 @@
           <input type="text" id="last-name" name="last-name" readonly>
         </div>
       </div>
-      
+
+      <!-- Right side -->
       <div class="user-details-section">
         <div class="form-group">
           <label for="email">Email</label>
           <input type="email" id="email" name="email" readonly>
         </div>
+
         <div class="form-group">
           <label for="username">Username</label>
           <input type="text" id="username" name="username" readonly>
         </div>
+
         <div class="form-group">
           <label for="password">Password</label>
           <div class="password-container">
-              <input type="password" id="password" name="password" value="••••••••" readonly>
+            <input type="password" id="password" name="password" value="••••••••" readonly>
           </div>
         </div>
+
+        <div class="form-group">
+          <label for="new-password">New Password</label>
+          <input type="password" id="new-password">
+        </div>
+
+        <div class="form-group">
+          <label for="confirm-new-password">Confirm New Password</label>
+          <input type="password" id="confirm-new-password">
+        </div>
+
+        <button id="change-password-button">Change Password</button>
       </div>
+
       <button id="logout-button" aref="/login/login.html">Logout</button>
     </div>
   </div>
@@ -60,6 +78,7 @@
   <footer>
     <small>© <span id="year"></span> Team 3</small>
   </footer>
+
   <script defer src="script.js"></script>
 </body>
 </html>
