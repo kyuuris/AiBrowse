@@ -14,13 +14,23 @@
   </nav>
 
   <div class="main-content">
-      
       <form id="registerForm" method="POST">
           <div class="name">
             <h1>Register for AIBrowse</h1>
           </div>
 
           <div class="container">
+
+              <div class="label-input-group">
+                  <label for="first_name"><b>First Name</b></label>
+                  <input class="input-username" type="text" id="first_name" name="first_name" placeholder="Enter First Name" required>
+              </div>
+
+              <div class="label-input-group">
+                  <label for="last_name"><b>Last Name</b></label>
+                  <input class="input-username" type="text" id="last_name" name="last_name" placeholder="Enter Last Name" required>
+              </div>
+
               <div class="label-input-group">
                   <label for="uname"><b>Username</b></label>
                   <input class="input-username" type="text" placeholder="Enter Username" name="uname" id="username" required>
@@ -46,6 +56,7 @@
                       <span class="toggle-password" data-target="password-repeat">🙉</span>
                   </div>
               </div>
+
               <button type="submit">Register</button>
           </div>
 

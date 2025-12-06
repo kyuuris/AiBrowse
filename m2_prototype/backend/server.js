@@ -152,6 +152,32 @@ app.post("/users/login", async (req, res) => {
   }
 });
 
+// REGISTER
+app.post("/users/register", async (req, res) => {
+  const { first_name, last_name, uname, email, psw } = req.body;
+
+  if (!first_name || !last_name || !uname || !email || !psw) {
+    return res.status(400).json({ success: false, message: "Missing fields." });
+  }
+
+  try {
+    const password_hash = await bcrypt.hash(psw, 10);
+
+    const [result] = await db.query(
+      `INSERT INTO users (username, email, password_hash, first_name, last_name)
+       VALUES (?, ?, ?, ?, ?)`,
+      [uname, email, password_hash, first_name, last_name]
+    );
+
+    res.json({ success: true, message: "Registration successful." });
+  } catch (err) {
+    if (err.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({ success: false, message: "User already exists." });
+    }
+    console.error(err);
+    res.status(500).json({ success: false, message: "Database error." });
+  }
+});
 
 // CURRENT USER
 app.get("/users/account", (req, res) => {
@@ -162,7 +188,6 @@ app.get("/users/account", (req, res) => {
   const { username, email, role, first_name, last_name } = req.session.user;
   res.json({ username, email, role, first_name, last_name });
 });
-
 
 // UPDATE USER INFO
 app.put("/users/account", async (req, res) => {

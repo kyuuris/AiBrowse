@@ -77,46 +77,50 @@ loginForm.addEventListener('submit', async (e) => {
 });
 }
 
-
 // REGISTER
 const registerForm = document.getElementById('registerForm');
 if (registerForm) {
-registerForm.addEventListener('submit', function (e) {
-  e.preventDefault();
-  const password = document.getElementById('password').value;
-  const passwordRepeat = document.getElementById('password-repeat').value;
+  registerForm.addEventListener('submit', function (e) {
+    e.preventDefault();
 
-  if (password !== passwordRepeat) {
-    alert('Passwords do not match!');
-    return;
-  }
+    const password = document.getElementById('password').value;
+    const passwordRepeat = document.getElementById('password-repeat').value;
 
-  const formData = new FormData(registerForm);
-  const data = Object.fromEntries(formData.entries());
+    if (password !== passwordRepeat) {
+      alert('Passwords do not match!');
+      return;
+    }
 
-  fetch('/users/register', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data),
-  })
-    .then(response => response.json())
-    .then(data => {
-      if (data.success) {
-        alert('Registration successful!');
-        window.location.href = '/login/login.html';
-      } else {
-        alert(data.message || 'Registration failed.');
-      }
+    const data = {
+      first_name: document.getElementById('first_name').value.trim(),
+      last_name: document.getElementById('last_name').value.trim(),
+      uname: document.getElementById('username').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      psw: password.trim()
+    };
+
+    fetch('/users/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
     })
-    .catch(error => {
-      console.error('Error:', error);
-      alert('An error occurred during registration.');
-    });
-});
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          alert('Registration successful!');
+          window.location.href = '/login/login.html';
+        } else {
+          alert(data.message || 'Registration failed.');
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred during registration.');
+      });
+  });
 }
-
 
 // ACCOUNT PAGE
 if (window.location.pathname.endsWith('/account.html')) {
