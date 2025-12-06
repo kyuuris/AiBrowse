@@ -9,42 +9,16 @@
 
   <main id="detail"></main>
 
-  <script>
-    // grab ?id= from URL
-    const params = new URLSearchParams(location.search);
-    const id = params.get("id");
-    const el = document.getElementById("detail");
-
-    fetch("item/" + encodeURIComponent(id))
-      .then(r => r.ok ? r.json() : Promise.reject(r.status))
-      .then(item => {
-        el.innerHTML = `
-          <div class="detail">
-            <img class="thumb" src="${item.thumbnail_url || item.image_url || "/images/placeholder.png"}" alt="">
-            <section>
-              <h2>${item.name}</h2>
-              <p class="muted">category: ${item.category} · pricing: ${item.pricing} · platform: ${item.platform}</p>
-              <p>${item.short_description || ""}</p>
-              ${item.features ? `<p><strong>Features:</strong> ${item.features}</p>` : ""}
-              ${item.use_case ? `<p><strong>Use case:</strong> ${item.use_case}</p>` : ""}
-              ${item.website_url ? `<p><a href="${item.website_url}" target="_blank" rel="noopener">Visit site</a></p>` : ""}
-            </section>
-          </div>
-        `;
-      })
-
-      
-  </script>
   <section id="reviews-section" class="card review-section">
     <h2>User Reviews</h2>
     <div id="reviews"></div>
-  
+
     <form id="reviewForm">
       <div class="label-input-group">
         <label for="reviewText">Your Review</label>
         <textarea id="reviewText" placeholder="Share your experience..." required></textarea>
       </div>
-  
+
       <div class="label-input-group">
         <label for="rating">Rating</label>
         <select id="rating" required>
@@ -56,10 +30,11 @@
           <option value="1">⭐️</option>
         </select>
       </div>
-  
+
       <button type="submit">Submit Review</button>
     </form>
   </section>
 
+  <script src="script.js"></script>
 </body>
 </html>
