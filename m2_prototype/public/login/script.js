@@ -227,9 +227,14 @@ if (window.location.pathname.endsWith("/account.html")) {
 }
 
 const forgotPasswordForm = document.getElementById('forgot-password-form');
+
 if (forgotPasswordForm) {
   forgotPasswordForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+
+    if (document.getElementById("pw1")) {
+      return;
+    }
 
     const emailInput = document.getElementById("email");
     const email = emailInput.value;
@@ -248,7 +253,7 @@ if (forgotPasswordForm) {
         <input type="password" id="pw2">
       </div>
 
-      <button id="pwSubmitBtn">Update Password</button>
+      <button id="pwSubmitBtn" type="button">Update Password</button>
     `);
 
     const pwSubmitBtn = document.getElementById("pwSubmitBtn");
@@ -286,14 +291,13 @@ document.querySelectorAll('.toggle-password').forEach(toggle => {
   const passwordInput = document.getElementById(targetId);
 
   if (passwordInput) {
+    toggle.textContent = '🙈';
+
     toggle.addEventListener('click', () => {
-      if (passwordInput.type === 'password') {
-        passwordInput.type = 'text';
-        toggle.textContent = '🙈';
-      } else {
-        passwordInput.type = 'password';
-        toggle.textContent = '🙉';
-      }
+      const hidden = passwordInput.type === 'password';
+
+      passwordInput.type = hidden ? 'text' : 'password';
+      toggle.textContent = hidden ? '🙉' : '🙈';
     });
   }
 });
