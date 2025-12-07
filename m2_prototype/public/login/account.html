@@ -6,13 +6,7 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <nav class="navbar">
-    <a href="../index.html">Home</a>
-    <div class="navbar-right">
-      <a href="/team/index.html">Team</a>
-      <a href="../login/login.html" class="nav-user-link hidden">Login</a>
-    </div>
-  </nav>
+  <div id="navbar-container"></div>
 
   <div class="account-header">
     <div class="account-title">
@@ -21,58 +15,48 @@
     </div>
     <div class="header-buttons">
       <button id="edit-button" class="edit-btn">Edit</button>
-      <button id="save-button" class="edit-btn" style="display: none;">Save</button>
+      <button id="save-button" class="edit-btn" style="display:none;">Save</button>
     </div>
   </div>
 
   <div class="main-content">
     <div class="account-layout">
 
-      <!-- Left side -->
       <div class="account-info-section">
         <div class="form-group">
           <label for="first-name">First name</label>
-          <input type="text" id="first-name" name="first-name" readonly>
+          <input type="text" id="first-name" readonly>
         </div>
+
         <div class="form-group">
           <label for="last-name">Last name</label>
-          <input type="text" id="last-name" name="last-name" readonly>
+          <input type="text" id="last-name" readonly>
         </div>
       </div>
 
-      <!-- Right side -->
       <div class="user-details-section">
         <div class="form-group">
           <label for="email">Email</label>
-          <input type="email" id="email" name="email" readonly>
+          <input type="email" id="email" readonly>
         </div>
 
         <div class="form-group">
           <label for="username">Username</label>
-          <input type="text" id="username" name="username" readonly>
+          <input type="text" id="username" readonly>
         </div>
 
         <div class="form-group">
-          <label for="password">Password</label>
-          <div class="password-container">
-            <input type="password" id="password" name="password" value="••••••••" readonly>
-          </div>
+          <label for="new_password">New Password</label>
+          <input type="password" id="new_password" readonly>
         </div>
 
         <div class="form-group">
-          <label for="new-password">New Password</label>
-          <input type="password" id="new-password">
+          <label for="repeat_password">Repeat Password</label>
+          <input type="password" id="repeat_password" readonly>
         </div>
 
-        <div class="form-group">
-          <label for="confirm-new-password">Confirm New Password</label>
-          <input type="password" id="confirm-new-password">
-        </div>
+      <button id="logout-button">Logout</button>
 
-        <button id="change-password-button">Change Password</button>
-      </div>
-
-      <button id="logout-button" aref="/login/login.html">Logout</button>
     </div>
   </div>
 
@@ -81,5 +65,6 @@
   </footer>
 
   <script defer src="script.js"></script>
+  <script src="/components/script.js"></script>
 </body>
 </html>

@@ -1,0 +1,59 @@
+.admin-container {
+  max-width: 1100px;
+  margin: 24px auto;
+}
+
+.admin-title {
+  font-size: 1.6em;
+  font-weight: bold;
+  margin-bottom: 16px;
+  color: #e9eefc;
+}
+
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #0f1422;
+  border: 1px solid #273763;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.users-table th {
+  text-align: left;
+  padding: 12px;
+  background: #182036;
+  color: #a0a8c7;
+  font-size: 14px;
+  border-bottom: 1px solid #273763;
+}
+
+.users-table td {
+  padding: 12px;
+  font-size: 14px;
+  color: #e9eefc;
+  border-bottom: 1px solid #273763;
+}
+
+.users-table tr:last-child td {
+  border-bottom: none;
+}
+
+.users-table tr:hover td {
+  background: #1b233a;
+}
+
+.admin-edit-btn {
+  padding: 6px 14px;
+  background: #273763;
+  border-radius: 6px;
+  text-decoration: none;
+  color: #e9eefc;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.admin-edit-btn:hover {
+  background: #374468;
+  transition: background 0.2s ease;
+}

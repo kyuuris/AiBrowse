@@ -111,124 +111,121 @@ if (registerForm) {
 }
 
 // ACCOUNT PAGE
-if (window.location.pathname.endsWith('/account.html')) {
-  const firstNameInput = document.getElementById('first-name');
-  const lastNameInput = document.getElementById('last-name');
-  const emailInput = document.getElementById('email');
-  const usernameInput = document.getElementById('username');
+if (window.location.pathname.endsWith("/account.html")) {
 
-  const newPwInput = document.getElementById('new-password');
-  const confirmPwInput = document.getElementById('confirm-new-password');
-  const changePwBtn = document.getElementById('change-password-button');
+  const params = new URLSearchParams(location.search);
+  const targetId = params.get("id");
 
-  fetch('/users/account', { credentials: 'include' })
-    .then(res => res.json().then(data => ({ ok: res.ok, data })))
-    .then(({ ok, data }) => {
-      if (!ok) {
-        window.location.href = '/login/login.html';
-        return;
-      }
+  const firstName = document.getElementById("first-name");
+  const lastName = document.getElementById("last-name");
+  const email = document.getElementById("email");
+  const username = document.getElementById("username");
 
-      if (firstNameInput) firstNameInput.value = data.first_name || '';
-      if (lastNameInput) lastNameInput.value = data.last_name || '';
-      if (emailInput) emailInput.value = data.email || '';
-      if (usernameInput) usernameInput.value = data.username || '';
-    })
-    .catch(err => {
-      console.error('Account error:', err);
-      window.location.href = '/login/login.html';
-    });
+  const newPassword = document.getElementById("new_password");
+  const repeatPassword = document.getElementById("repeat_password");
 
-  const logoutBtn = document.getElementById('logout-button');
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', () => {
-      fetch('/users/logout', {
-        method: 'POST',
-        credentials: 'include'
-      })
-      .then(res => res.json())
-      .then(() => window.location.href = '/login/login.html')
-      .catch(err => console.error('Logout error:', err));
-    });
+  const editBtn = document.getElementById("edit-button");
+  const saveBtn = document.getElementById("save-button");
+  const logoutBtn = document.getElementById("logout-button");
+  if (targetId) logoutBtn.style.display = "none";
+
+  function setReadonly(state) {
+    firstName.readOnly = state;
+    lastName.readOnly = state;
+    email.readOnly = state;
+    username.readOnly = state;
+    newPassword.readOnly = state;
+    repeatPassword.readOnly = state;
   }
 
-  const editBtn = document.getElementById('edit-button');
-  const saveBtn = document.getElementById('save-button');
-  const editableInputs = [firstNameInput, lastNameInput, emailInput, usernameInput];
+  async function loadData() {
+    if (targetId) {
+      const res = await fetch(`/admin/user/${targetId}`);
+      const u = await res.json();
 
-  if (editBtn && saveBtn) {
-    editBtn.addEventListener('click', () => {
-      editableInputs.forEach(input => input && (input.readOnly = false));
-      editBtn.style.display = 'none';
-      saveBtn.style.display = 'inline-block';
-    });
+      firstName.value = u.first_name;
+      lastName.value = u.last_name;
+      email.value = u.email;
+      username.value = u.username;
+      return;
+    }
 
-    saveBtn.addEventListener('click', () => {
-      const body = {
-        first_name: firstNameInput ? firstNameInput.value : '',
-        last_name: lastNameInput ? lastNameInput.value : '',
-        email: emailInput ? emailInput.value : '',
-        username: usernameInput ? usernameInput.value : ''
-      };
+    const res = await fetch("/users/account", { credentials:"include" });
+    if (!res.ok) {
+      window.location.href = "/login/login.html";
+      return;
+    }
 
-      fetch('/users/account', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
+    const u = await res.json();
+    firstName.value = u.first_name;
+    lastName.value = u.last_name;
+    email.value = u.email;
+    username.value = u.username;
+  }
+
+  editBtn.addEventListener("click", () => {
+    setReadonly(false);
+    editBtn.style.display = "none";
+    saveBtn.style.display = "inline-block";
+  });
+
+  saveBtn.addEventListener("click", async () => {
+    if (newPassword.value.trim() !== repeatPassword.value.trim()) {
+      alert("Passwords do not match.");
+      return;
+    }
+
+    const body = {
+      first_name: firstName.value.trim(),
+      last_name: lastName.value.trim(),
+      email: email.value.trim(),
+      username: username.value.trim()
+    };
+
+    if (newPassword.value.trim()) {
+      body.new_password = newPassword.value.trim();
+    }
+
+    if (targetId) {
+      await fetch(`/admin/user/${targetId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body)
-      })
-      .then(res => res.json().then(data => ({ ok: res.ok, data })))
-      .then(({ ok, data }) => {
-        if (!ok) {
-          alert(data.message || 'Failed to update account.');
-          return;
-        }
-
-        alert('Account updated.');
-
-        editableInputs.forEach(input => input && (input.readOnly = true));
-        saveBtn.style.display = 'none';
-        editBtn.style.display = 'inline-block';
-      })
-      .catch(err => {
-        console.error('Account update error:', err);
-        alert('Error saving account.');
       });
+
+      window.location.href = "/admin/users.html";
+      return;
+    }
+
+    await fetch("/users/account", {
+      method: "PUT",
+      headers: { "Content-Type":"application/json" },
+      credentials: "include",
+      body: JSON.stringify(body)
     });
-  }
 
-  if (changePwBtn) {
-    changePwBtn.addEventListener('click', async () => {
-      const p1 = newPwInput.value;
-      const p2 = confirmPwInput.value;
+    setReadonly(true);
+    saveBtn.style.display = "none";
+    editBtn.style.display = "inline-block";
 
-      if (p1 !== p2) {
-        alert('Passwords do not match');
-        return;
-      }
+    newPassword.value = "";
+    repeatPassword.value = "";
+  });
 
-      const res = await fetch('/users/change-password', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ newPassword: p1 })
+  loadData();
+
+  if (!targetId && logoutBtn) {
+    logoutBtn.addEventListener("click", () => {
+      fetch("/users/logout", {
+        method: "POST",
+        credentials: "include"
+      }).then(() => {
+        window.location.href = "/login/login.html";
       });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        alert(data.message);
-        return;
-      }
-
-      alert('Password updated');
-      newPwInput.value = '';
-      confirmPwInput.value = '';
     });
   }
 }
 
-// FORGOT PASSWORD
 const forgotPasswordForm = document.getElementById('forgot-password-form');
 if (forgotPasswordForm) {
   forgotPasswordForm.addEventListener("submit", async (e) => {
@@ -284,7 +281,6 @@ if (forgotPasswordForm) {
   });
 }
 
-// Toggle password visibility
 document.querySelectorAll('.toggle-password').forEach(toggle => {
   const targetId = toggle.dataset.target;
   const passwordInput = document.getElementById(targetId);
