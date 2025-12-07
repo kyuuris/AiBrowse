@@ -41,10 +41,12 @@ function isValidId(n) {
   return Number.isInteger(x) && x > 0;
 }
 
+// HOME
 app.get("/", (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, "index.html"));
 });
 
+// SEARCH TOOLS
 app.get("/search", async (req, res) => {
   const q = req.query.q || "";
   const category = req.query.category || "";
@@ -80,6 +82,7 @@ app.get("/search", async (req, res) => {
   }
 });
 
+// GET TOOL DETAILS
 app.get("/item/:id", async (req, res) => {
   const id = Number(req.params.id);
   if (!isValidId(id)) return res.status(400).json({ error: "Invalid id." });
@@ -93,6 +96,7 @@ app.get("/item/:id", async (req, res) => {
   }
 });
 
+// LOGIN
 app.post("/users/login", async (req, res) => {
   const { username, password } = req.body;
 
@@ -129,6 +133,7 @@ app.post("/users/login", async (req, res) => {
   }
 });
 
+// REGISTER
 app.post("/users/register", async (req, res) => {
   const { first_name, last_name, uname, email, psw } = req.body;
 
@@ -153,6 +158,7 @@ app.post("/users/register", async (req, res) => {
   }
 });
 
+// ACCOUNT SELF DATA
 app.get("/users/account", (req, res) => {
   if (!req.session.user)
     return res.status(401).json({ message: "Not logged in." });
@@ -162,6 +168,7 @@ app.get("/users/account", (req, res) => {
   res.json({ id, username, email, role, first_name, last_name });
 });
 
+// UPDATE ACCOUNT
 app.put("/users/account", async (req, res) => {
   if (!req.session.user)
     return res.status(401).json({ message: "Not logged in." });
@@ -194,6 +201,7 @@ app.put("/users/account", async (req, res) => {
   }
 });
 
+// LOGOUT
 app.post("/users/logout", (req, res) => {
   req.session.destroy(err => {
     if (err) return res.status(500).json({ message: "Logout failed." });
@@ -202,6 +210,7 @@ app.post("/users/logout", (req, res) => {
   });
 });
 
+// WHO IS LOGGED IN
 app.get("/users/me", (req, res) => {
   if (!req.session.user) return res.json({ loggedIn: false });
 
@@ -213,6 +222,7 @@ app.get("/users/me", (req, res) => {
   });
 });
 
+// RESET PASSWORD
 app.post("/users/reset-password", async (req, res) => {
   const { email, newPassword } = req.body;
 
@@ -233,13 +243,14 @@ app.post("/users/reset-password", async (req, res) => {
   }
 });
 
+// ADMIN GATE
 function requireAdmin(req, res, next) {
   if (!req.session.user || req.session.user.role !== "admin")
     return res.status(403).json({ message: "Admin access required." });
-
   next();
 }
 
+// ADMIN: LIST USERS
 app.get("/admin/users", requireAdmin, async (req, res) => {
   const [rows] = await db.query(
     "SELECT id, username, email, role, first_name, last_name FROM users"
@@ -247,6 +258,7 @@ app.get("/admin/users", requireAdmin, async (req, res) => {
   res.json(rows);
 });
 
+// ADMIN: GET SINGLE USER
 app.get("/admin/user/:id", requireAdmin, async (req, res) => {
   const id = req.params.id;
   const [rows] = await db.query(
@@ -258,6 +270,7 @@ app.get("/admin/user/:id", requireAdmin, async (req, res) => {
   res.json(rows[0]);
 });
 
+// ADMIN: UPDATE USER
 app.put("/admin/user/:id", requireAdmin, async (req, res) => {
   const id = req.params.id;
   const { first_name, last_name, email, username, role, new_password } = req.body;
@@ -266,11 +279,9 @@ app.put("/admin/user/:id", requireAdmin, async (req, res) => {
     return res.status(400).json({ message: "Missing fields." });
 
   try {
-    // base update
     let sql = `UPDATE users SET first_name=?, last_name=?, email=?, username=?`;
     const params = [first_name, last_name, email, username];
 
-    // update role only if provided
     if (role) {
       sql += `, role=?`;
       params.push(role);
@@ -281,7 +292,6 @@ app.put("/admin/user/:id", requireAdmin, async (req, res) => {
 
     await db.query(sql, params);
 
-    // password update
     if (new_password && new_password.trim()) {
       const hash = await bcrypt.hash(new_password.trim(), 10);
       await db.query("UPDATE users SET password_hash=? WHERE id=?", [hash, id]);
@@ -293,8 +303,70 @@ app.put("/admin/user/:id", requireAdmin, async (req, res) => {
   }
 });
 
+/* -----------------------------
+   CREATE NEW TOOL
+------------------------------ */
+app.post("/tools", async (req, res) => {
+  const { name, short_description, category, platform, website_url, use_case, features } = req.body;
+
+  if (!name || !short_description || !category || !platform || !website_url) {
+    return res.status(400).json({ message: "Missing fields." });
+  }
+
+  try {
+    const [exists] = await db.query("SELECT id FROM tools WHERE name=? LIMIT 1", [name]);
+    if (exists.length) {
+      return res.status(409).json({ message: "Tool already exists." });
+    }
+
+    await db.query(
+      `INSERT INTO tools (name, short_description, category, platform, website_url, use_case, features)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [name, short_description, category, platform, website_url, use_case, features]
+    );
+
+    res.json({ message: "Tool created." });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Database error." });
+  }
+});
+
+/* -----------------------------
+   UPDATE TOOL
+------------------------------ */
+app.put("/tools/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  if (!id || id <= 0) {
+    return res.status(400).json({ message: "Invalid ID." });
+  }
+
+  const { name, short_description, category, platform, website_url, use_case, features } = req.body;
+
+  try {
+    const [rows] = await db.query("SELECT id FROM tools WHERE id=? LIMIT 1", [id]);
+    if (!rows.length) {
+      return res.status(404).json({ message: "Tool not found." });
+    }
+
+    await db.query(
+      `UPDATE tools
+       SET name=?, short_description=?, category=?, platform=?, website_url=?, use_case=?, features=?
+       WHERE id=?`,
+      [name, short_description, category, platform, website_url, use_case, features, id]
+    );
+
+    res.json({ message: "Tool updated." });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: "Database error." });
+  }
+});
+
+// SERVE FRONTEND FILES
 app.use(express.static(PUBLIC_DIR));
 
+// START SERVER
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
