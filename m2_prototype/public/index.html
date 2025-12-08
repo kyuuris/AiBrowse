@@ -4,7 +4,17 @@
   <meta charset="utf-8">
   <title>AIBrowse</title>
   <link rel="stylesheet" href="/style.css">
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-EF9DK8FER0"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-EF9DK8FER0');
+  </script>
 </head>
+
 <body>
   <h1 class="page-title">AIBrowse</h1>
 
@@ -13,10 +23,7 @@
   <header><strong>SFSU Software Engineering Project CSC 648-848, Fall 2025</strong></header>
 
   <form id="search_form">
-    <input 
-      id="q" 
-      placeholder="Search"
-    />
+    <input id="q" placeholder="Search" />
     <select id="category">
       <option value="">Any Category</option>
       <option value="academic_assistance">academic_assistance</option>
@@ -30,6 +37,7 @@
 
   <div class="count" id="count"></div>
   <div id="results"></div>
+
   <script src="/script.js"></script>
   <script src="/components/script.js"></script>
 </body>
