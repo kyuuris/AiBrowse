@@ -108,6 +108,17 @@ if (window.location.pathname.endsWith("/details.html")) {
   loadDetails();
   loadReviews();
 
+  // LOGIN REQUIRED FOR REVIEW FORM
+  (async () => {
+    const me = await getCurrentUser();
+    if (!me.loggedIn && reviewForm) {
+      reviewForm.innerHTML = `
+        <p>You need to log in to post a review.</p>
+        <a href="/login/login.html">Login</a>
+      `;
+    }
+  })();
+
   function loadDetails() {
     fetch("/item/" + encodeURIComponent(id))
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
@@ -158,8 +169,8 @@ if (window.location.pathname.endsWith("/details.html")) {
   reviewForm.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const reviewText = document.getElementById("reviewText").value.trim();
-    const rating = document.getElementById("rating").value;
+    const reviewText = document.getElementById("reviewText")?.value.trim();
+    const rating = document.getElementById("rating")?.value;
 
     if (!reviewText || !rating) {
       alert("All fields required.");
