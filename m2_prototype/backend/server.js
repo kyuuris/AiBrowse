@@ -325,7 +325,7 @@ app.put("/tools/:id", async (req, res) => {
   try {
     const [rows] = await db.query("SELECT id FROM tools WHERE id=? LIMIT 1", [id]);
     if (!rows.length) {
-      return res.status(404).json({ message: "Tool not found." });
+      return res.status(404).json({ message: "Tool not found" });
     }
 
     await db.query(
@@ -356,7 +356,7 @@ app.get("/reviews/:tool_id", async (req, res) => {
 
     res.json(rows);
   } catch {
-    res.status(500).json({ message: "Database error." });
+    res.status(500).json({ message: "Database error" });
   }
 });
 
